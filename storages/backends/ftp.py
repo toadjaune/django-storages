@@ -19,6 +19,7 @@ import ftplib
 import io
 import os
 import re
+import ssl
 import urllib.parse
 
 from django.conf import settings
@@ -93,7 +94,11 @@ class FTPStorage(BaseStorage):
 
         # Real reconnect
         if self._connection is None:
-            ftp = ftplib.FTP_TLS() if self._config["secure"] else ftplib.FTP()
+            ftp = (
+                ftplib.FTP_TLS(context=ssl.create_default_context())
+                if self._config["secure"]
+                else ftplib.FTP()
+            )
             ftp.encoding = self.encoding
             try:
                 ftp.connect(self._config["host"], self._config["port"])
