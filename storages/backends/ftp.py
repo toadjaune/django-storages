@@ -18,6 +18,7 @@
 import ftplib
 import io
 import os
+import ssl
 from urllib.parse import unquote
 from urllib.parse import urljoin
 from urllib.parse import urlparse
@@ -88,7 +89,11 @@ class FTPStorage(BaseStorage):
 
         # Real reconnect
         if self._connection is None:
-            ftp = ftplib.FTP_TLS() if self._config["secure"] else ftplib.FTP()
+            ftp = (
+                ftplib.FTP_TLS(context=ssl.create_default_context())
+                if self._config["secure"]
+                else ftplib.FTP()
+            )
             ftp.encoding = self.encoding
             try:
                 ftp.connect(self._config["host"], self._config["port"])
